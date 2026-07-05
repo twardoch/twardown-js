@@ -1,95 +1,96 @@
-// this_file: twardown-js/test/index.test.js
+// this_file: test/index.test.js
 
-import { describe, expect, test } from "@jest/globals";
+import { test } from "node:test";
+import assert from "node:assert/strict";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkStringify from "remark-stringify";
 import { twardownPlugin } from "../src/index.js";
 
-describe("twardown plugin", () => {
-  let processor;
+/** A processor wired up the way a consumer would use Twardown. */
+function makeProcessor(options) {
+  return unified()
+    .use(remarkParse)
+    .use(twardownPlugin, options)
+    .use(remarkStringify);
+}
 
-  beforeEach(() => {
-    processor = unified()
-      .use(remarkParse)
-      .use(twardownPlugin)
-      .use(remarkStringify);
-  });
+// --- Magic-record validation ------------------------------------------------
 
-  test("validates magic record presence", async () => {
-    const input = "# Test";
-    const result = await processor.process(input);
-    expect(result.messages[0].message).toBe("Missing YAML front matter");
-  });
+test("reports missing front matter", async () => {
+  const result = await makeProcessor().process("# Test");
+  assert.equal(result.messages[0].message, "Missing YAML front matter");
+});
 
-  test("validates front matter format", async () => {
-    const input = `---
-invalid front matter
-# Test`;
-    const result = await processor.process(input);
-    expect(result.messages[0].message).toBe(
-      "Invalid YAML front matter: missing closing delimiter",
-    );
-  });
+test("reports an unterminated front-matter block", async () => {
+  const input = "---\ninvalid front matter\n# Test";
+  const result = await makeProcessor().process(input);
+  assert.equal(
+    result.messages[0].message,
+    "Invalid YAML front matter: missing closing delimiter",
+  );
+});
 
-  test("validates magic record in front matter", async () => {
-    const input = `---
-title: Test
----
-# Test`;
-    const result = await processor.process(input);
-    expect(result.messages[0].message).toBe(
-      "Missing magic record (this_file) in front matter",
-    );
-  });
+test("reports front matter without a this_file record", async () => {
+  const input = "---\ntitle: Test\n---\n# Test";
+  const result = await makeProcessor().process(input);
+  assert.equal(
+    result.messages[0].message,
+    "Missing magic record (this_file) in front matter",
+  );
+});
 
-  test("accepts valid magic record", async () => {
-    const input = `---
-this_file: test.md
----
-# Test`;
-    const result = await processor.process(input);
-    expect(result.messages).toHaveLength(0);
-  });
+test("accepts a document carrying its this_file record", async () => {
+  const input = "---\nthis_file: test.md\n---\n# Test";
+  const result = await makeProcessor().process(input);
+  assert.equal(result.messages.length, 0);
+});
 
-  test("can disable magic record validation", async () => {
-    const customProcessor = unified()
-      .use(remarkParse)
-      .use(twardownPlugin, { validateMagicRecord: false })
-      .use(remarkStringify);
+test("validation can be turned off", async () => {
+  const result = await makeProcessor({ validateMagicRecord: false }).process(
+    "# Test",
+  );
+  assert.equal(result.messages.length, 0);
+});
 
-    const input = "# Test";
-    const result = await customProcessor.process(input);
-    expect(result.messages).toHaveLength(0);
-  });
+// --- Parse / render fixtures ------------------------------------------------
 
-  test("processes GFM features", async () => {
-    const input = `---
-this_file: test.md
----
-# Test
+test("parses and renders GFM tables, task lists and strikethrough", async () => {
+  const input = [
+    "---",
+    "this_file: test.md",
+    "---",
+    "",
+    "# Test",
+    "",
+    "- [x] done",
+    "- [ ] todo",
+    "",
+    "| A | B |",
+    "| - | - |",
+    "| 1 | 2 |",
+    "",
+    "~~gone~~",
+    "",
+  ].join("\n");
+  const output = String(await makeProcessor().process(input));
+  assert.match(output, /[*-] \[x\] done/);
+  assert.match(output, /\| A +\| B +\|/);
+  assert.match(output, /~~gone~~/);
+});
 
-- [x] Task list item
-- [ ] Another task
+test("actually enables GFM parsing (autolink literals become links)", async () => {
+  // Plain remark leaves a bare URL as text; only when remark-gfm is truly wired
+  // into the parser does it become a link node. This distinguishes a real
+  // composition from one where the extension was attached too late to matter.
+  const input = "---\nthis_file: test.md\n---\n\nSee www.example.com here.";
+  const output = String(await makeProcessor().process(input));
+  assert.match(output, /\[www\.example\.com\]\(http:\/\/www\.example\.com\)/);
+});
 
-| Column 1 | Column 2 |
-|----------|----------|
-| Cell 1   | Cell 2   |
-
-~~strikethrough~~`;
-    const result = await processor.process(input);
-    expect(result.toString()).toContain("- [x] Task list item");
-    expect(result.toString()).toContain("| Column 1 | Column 2 |");
-    expect(result.toString()).toContain("~~strikethrough~~");
-  });
-
-  test("processes frontmatter", async () => {
-    const input = `---
-this_file: test.md
-title: Test Document
----
-# Test`;
-    const result = await processor.process(input);
-    expect(result.toString()).toContain("title: Test Document");
-  });
+test("preserves frontmatter through a round-trip", async () => {
+  const input = "---\nthis_file: test.md\ntitle: Test Document\n---\n\n# Test";
+  const output = String(await makeProcessor().process(input));
+  assert.match(output, /title: Test Document/);
+  assert.match(output, /this_file: test\.md/);
 });

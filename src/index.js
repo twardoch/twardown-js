@@ -1,107 +1,96 @@
+// this_file: src/index.js
+
 /**
- * @typedef {import('unified').Processor} Processor
- * @typedef {import('unified').Settings} Settings
+ * Twardown for unified/remark.
+ *
+ * One plugin, sensible defaults. It attaches the extensions that make up the
+ * Twardown Markdown flavour and adds the flavour's own rule: every document
+ * carries a `this_file` magic record in its YAML frontmatter.
+ *
+ * Bundled extensions (order matters):
+ *   1. remark-frontmatter — teaches the parser about the leading `---` block,
+ *      so it becomes a `yaml` node instead of a stray heading. Must load
+ *      before anything reads the frontmatter.
+ *   2. remark-gfm — GitHub Flavored Markdown: tables, task lists, strikethrough,
+ *      autolinks.
+ *
+ * @module twardown-js
  */
 
-import remarkGfm from 'remark-gfm';
-import remarkFrontmatter from 'remark-frontmatter';
-import remarkLint from 'remark-lint';
+import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
 
 /**
- * Plugin options for twardown
  * @typedef {Object} TwardownOptions
- * @property {boolean} [validateMagicRecord=true] - Whether to validate magic records
- * @property {Object} [gfm] - Options for remark-gfm
- * @property {Object} [frontmatter] - Options for remark-frontmatter
- * @property {Object} [lint] - Options for remark-lint
+ * @property {boolean} [validateMagicRecord=true] Warn when a document is missing
+ *   its `this_file` frontmatter record.
+ * @property {import('remark-gfm').Options} [gfm] Options forwarded to remark-gfm.
+ * @property {import('remark-frontmatter').Options} [frontmatter] Options
+ *   forwarded to remark-frontmatter. Defaults to `['yaml']`.
  */
 
 /**
- * Twardown plugin for unified/remark
- * Wraps multiple Remark plugins with sensible defaults:
- * - remark-gfm: GitHub Flavored Markdown support
- * - remark-frontmatter: YAML frontmatter support
- * - remark-lint: Markdown linting
- * - Custom magic record validation
- * 
- * @param {TwardownOptions} [options={}] - Plugin options
- * @returns {import('unified').Transformer}
+ * The Twardown plugin.
+ *
+ * Attaches its bundled extensions to the processor at registration time — not
+ * inside the transformer — so that `remark-parse` sees them before it parses.
+ * (Adding plugins from within a transformer is too late: parsing has already
+ * happened, and the extensions silently do nothing.)
+ *
+ * @this {import('unified').Processor}
+ * @param {TwardownOptions} [options] Plugin options.
+ * @returns {import('unified').Transformer} A transformer that validates the
+ *   magic record.
  */
 export function twardownPlugin(options = {}) {
   const opts = {
     validateMagicRecord: true,
     gfm: {},
-    frontmatter: ['yaml'],
-    lint: {},
+    frontmatter: ["yaml"],
     ...options,
   };
 
-  return function transformer(tree, file) {
-    // Configure the processor with wrapped plugins
-    const processor = this;
+  // Attach bundled extensions now, while `this` is the processor being built.
+  this.use(remarkFrontmatter, opts.frontmatter);
+  this.use(remarkGfm, opts.gfm);
 
-    // Add remark-gfm
-    if (!processor.data('gfmAdded')) {
-      try {
-        processor.use(remarkGfm, opts.gfm);
-        processor.data('gfmAdded', true);
-      } catch (error) {
-        file.message('Failed to load remark-gfm plugin');
-      }
-    }
-
-    // Add remark-frontmatter
-    if (!processor.data('frontmatterAdded')) {
-      try {
-        processor.use(remarkFrontmatter, opts.frontmatter);
-        processor.data('frontmatterAdded', true);
-      } catch (error) {
-        file.message('Failed to load remark-frontmatter plugin');
-      }
-    }
-
-    // Add remark-lint
-    if (!processor.data('lintAdded')) {
-      try {
-        processor.use(remarkLint, opts.lint);
-        processor.data('lintAdded', true);
-      } catch (error) {
-        file.message('Failed to load remark-lint plugin');
-      }
-    }
-
-    // Validate magic record if enabled
+  return function transformer(_tree, file) {
     if (opts.validateMagicRecord) {
-      const content = String(file);
-      const lines = content.split("\n");
-
-      // Check for YAML front matter with magic record
-      const hasFrontMatter = lines[0]?.trim() === "---";
-      if (!hasFrontMatter) {
-        file.message("Missing YAML front matter");
-        return tree;
-      }
-
-      // Find the end of front matter
-      const endIndex = lines.findIndex(
-        (line, i) => i > 0 && line.trim() === "---",
-      );
-      if (endIndex === -1) {
-        file.message("Invalid YAML front matter: missing closing delimiter");
-        return tree;
-      }
-
-      // Check for magic record in front matter
-      const frontMatter = lines.slice(1, endIndex);
-      const hasMagicRecord = frontMatter.some((line) =>
-        line.trim().startsWith("this_file:"),
-      );
-
-      if (!hasMagicRecord) {
-        file.message("Missing magic record (this_file) in front matter");
-      }
+      validateMagicRecord(file);
     }
-
-    return tree;
   };
 }
+
+/**
+ * Check that a file opens with YAML frontmatter carrying a `this_file` record,
+ * emitting a `file.message` for each problem found. Warnings only — Twardown
+ * never rejects a document, it just points at what is missing.
+ *
+ * @param {import('vfile').VFile} file The file being processed.
+ * @returns {void}
+ */
+function validateMagicRecord(file) {
+  const lines = String(file).split("\n");
+
+  if (lines[0]?.trim() !== "---") {
+    file.message("Missing YAML front matter");
+    return;
+  }
+
+  // The closing delimiter is the next `---` on its own line.
+  const endIndex = lines.findIndex((line, i) => i > 0 && line.trim() === "---");
+  if (endIndex === -1) {
+    file.message("Invalid YAML front matter: missing closing delimiter");
+    return;
+  }
+
+  const frontMatter = lines.slice(1, endIndex);
+  const hasMagicRecord = frontMatter.some((line) =>
+    line.trim().startsWith("this_file:"),
+  );
+  if (!hasMagicRecord) {
+    file.message("Missing magic record (this_file) in front matter");
+  }
+}
+
+export default twardownPlugin;

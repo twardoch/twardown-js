@@ -1,42 +1,60 @@
 {
   "name": "twardown-js",
-  "version": "0.1.0",
-  "description": "JavaScript implementation of Twardown Markdown extensions",
-  "type": "module",
-  "main": "dist/index.js",
-  "scripts": {
-    "build": "babel src -d dist",
-    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "lint": "eslint src test",
-    "format": "prettier --write '**/*.{js,jsx,ts,tsx,json,md}'",
-    "format:check": "prettier --check '**/*.{js,jsx,ts,tsx,json,md}'"
+  "version": "1.0.0",
+  "description": "A unified.js/remark plugin pre-loaded with the Twardown Markdown flavour: GFM, YAML frontmatter, and this_file magic-record validation.",
+  "keywords": [
+    "markdown",
+    "remark",
+    "remark-plugin",
+    "unified",
+    "mdast",
+    "gfm",
+    "frontmatter",
+    "twardown"
+  ],
+  "homepage": "https://github.com/twardoch/twardown-js#readme",
+  "bugs": {
+    "url": "https://github.com/twardoch/twardown-js/issues"
   },
-  "jest": {
-    "testEnvironment": "node",
-    "transform": {},
-    "extensionsToTreatAsEsm": [
-      ".js"
-    ],
-    "moduleNameMapper": {
-      "^(\\.{1,2}/.*)\\.js$": "$1"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twardoch/twardown-js.git"
+  },
+  "license": "MIT",
+  "author": "Adam Twardoch (https://github.com/twardoch)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
     }
   },
-  "devDependencies": {
-    "@babel/cli": "^7.24.1",
-    "@babel/core": "^7.24.3",
-    "@babel/preset-env": "^7.24.3",
-    "@babel/plugin-transform-modules-commonjs": "^7.24.1",
-    "babel-jest": "^29.7.0",
-    "eslint": "^8.57.0",
-    "jest": "^29.7.0",
-    "prettier": "^3.2.5"
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint src test",
+    "format": "prettier --write \"**/*.{js,json,md}\"",
+    "format:check": "prettier --check \"**/*.{js,json,md}\""
   },
   "dependencies": {
-    "unified": "^11.0.4",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.14.0",
+    "eslint": "^9.14.0",
+    "prettier": "^3.3.3",
     "remark-parse": "^11.0.0",
     "remark-stringify": "^11.0.0",
-    "remark-gfm": "^4.0.0",
-    "remark-frontmatter": "^5.0.0",
-    "remark-lint": "^9.1.2"
+    "unified": "^11.0.5"
   }
 }
