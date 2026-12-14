@@ -1,5 +1,4 @@
 name: Publish to npm
-
 # Publishes to npm when a semver tag (vX.Y.Z) is pushed.
 # Requires the repository secret NPM_TOKEN — an npm automation token with
 # publish rights. Until that secret is set, the publish step is skipped.
@@ -7,7 +6,6 @@ on:
   push:
     tags:
       - "v*"
-
 jobs:
   publish:
     runs-on: ubuntu-latest

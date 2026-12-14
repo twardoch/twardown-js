@@ -43,22 +43,22 @@ import remarkGfm from "remark-gfm";
  *   magic record.
  */
 export function twardownPlugin(options = {}) {
-  const opts = {
-    validateMagicRecord: true,
-    gfm: {},
-    frontmatter: ["yaml"],
-    ...options,
-  };
+	const opts = {
+		validateMagicRecord: true,
+		gfm: {},
+		frontmatter: ["yaml"],
+		...options,
+	};
 
-  // Attach bundled extensions now, while `this` is the processor being built.
-  this.use(remarkFrontmatter, opts.frontmatter);
-  this.use(remarkGfm, opts.gfm);
+	// Attach bundled extensions now, while `this` is the processor being built.
+	this.use(remarkFrontmatter, opts.frontmatter);
+	this.use(remarkGfm, opts.gfm);
 
-  return function transformer(_tree, file) {
-    if (opts.validateMagicRecord) {
-      validateMagicRecord(file);
-    }
-  };
+	return function transformer(_tree, file) {
+		if (opts.validateMagicRecord) {
+			validateMagicRecord(file);
+		}
+	};
 }
 
 /**
@@ -70,27 +70,27 @@ export function twardownPlugin(options = {}) {
  * @returns {void}
  */
 function validateMagicRecord(file) {
-  const lines = String(file).split("\n");
+	const lines = String(file).split("\n");
 
-  if (lines[0]?.trim() !== "---") {
-    file.message("Missing YAML front matter");
-    return;
-  }
+	if (lines[0]?.trim() !== "---") {
+		file.message("Missing YAML front matter");
+		return;
+	}
 
-  // The closing delimiter is the next `---` on its own line.
-  const endIndex = lines.findIndex((line, i) => i > 0 && line.trim() === "---");
-  if (endIndex === -1) {
-    file.message("Invalid YAML front matter: missing closing delimiter");
-    return;
-  }
+	// The closing delimiter is the next `---` on its own line.
+	const endIndex = lines.findIndex((line, i) => i > 0 && line.trim() === "---");
+	if (endIndex === -1) {
+		file.message("Invalid YAML front matter: missing closing delimiter");
+		return;
+	}
 
-  const frontMatter = lines.slice(1, endIndex);
-  const hasMagicRecord = frontMatter.some((line) =>
-    line.trim().startsWith("this_file:"),
-  );
-  if (!hasMagicRecord) {
-    file.message("Missing magic record (this_file) in front matter");
-  }
+	const frontMatter = lines.slice(1, endIndex);
+	const hasMagicRecord = frontMatter.some((line) =>
+		line.trim().startsWith("this_file:"),
+	);
+	if (!hasMagicRecord) {
+		file.message("Missing magic record (this_file) in front matter");
+	}
 }
 
 export default twardownPlugin;

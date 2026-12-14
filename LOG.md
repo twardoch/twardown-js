@@ -13,14 +13,15 @@ this_file: twardown-js/LOG.md
    - Configured build tools (babel) and testing framework (jest)
    - Added core unified/remark dependencies
 
-2. Dependencies
+1. Dependencies
 
    - Added unified and remark core packages
    - Set up Jest for testing
    - Configured ESLint with Prettier integration
    - Added husky and lint-staged for pre-commit hooks
 
-3. CI/CD Setup
+1. CI/CD Setup
+
    - Added GitHub Actions workflow for testing and linting
    - Configured Jest with coverage reporting
    - Set up ESLint with Prettier integration
@@ -37,7 +38,8 @@ this_file: twardown-js/LOG.md
    - Module system properly configured
    - Development tools set up
 
-2. Next Steps
+1. Next Steps
+
    - Complete plugin implementation
    - Add feature parity with Python version
    - Implement plugin composition

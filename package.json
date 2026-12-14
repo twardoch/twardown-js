@@ -1,60 +1,60 @@
 {
-  "name": "twardown-js",
-  "version": "1.0.0",
-  "description": "A unified.js/remark plugin pre-loaded with the Twardown Markdown flavour: GFM, YAML frontmatter, and this_file magic-record validation.",
-  "keywords": [
-    "markdown",
-    "remark",
-    "remark-plugin",
-    "unified",
-    "mdast",
-    "gfm",
-    "frontmatter",
-    "twardown"
-  ],
-  "homepage": "https://github.com/twardoch/twardown-js#readme",
-  "bugs": {
-    "url": "https://github.com/twardoch/twardown-js/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/twardoch/twardown-js.git"
-  },
-  "license": "MIT",
-  "author": "Adam Twardoch (https://github.com/twardoch)",
-  "type": "module",
-  "exports": {
-    ".": {
-      "types": "./src/index.d.ts",
-      "default": "./src/index.js"
-    }
-  },
-  "main": "./src/index.js",
-  "types": "./src/index.d.ts",
-  "files": [
-    "src",
-    "README.md",
-    "LICENSE"
-  ],
-  "engines": {
-    "node": ">=18"
-  },
-  "scripts": {
-    "test": "node --test",
-    "lint": "eslint src test",
-    "format": "prettier --write \"**/*.{js,json,md}\"",
-    "format:check": "prettier --check \"**/*.{js,json,md}\""
-  },
-  "dependencies": {
-    "remark-frontmatter": "^5.0.0",
-    "remark-gfm": "^4.0.1"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.14.0",
-    "eslint": "^9.14.0",
-    "prettier": "^3.3.3",
-    "remark-parse": "^11.0.0",
-    "remark-stringify": "^11.0.0",
-    "unified": "^11.0.5"
-  }
+	"name": "twardown-js",
+	"version": "1.0.0",
+	"description": "A unified.js/remark plugin pre-loaded with the Twardown Markdown flavour: GFM, YAML frontmatter, and this_file magic-record validation.",
+	"keywords": [
+		"markdown",
+		"remark",
+		"remark-plugin",
+		"unified",
+		"mdast",
+		"gfm",
+		"frontmatter",
+		"twardown"
+	],
+	"homepage": "https://github.com/twardoch/twardown-js#readme",
+	"bugs": {
+		"url": "https://github.com/twardoch/twardown-js/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/twardoch/twardown-js.git"
+	},
+	"license": "MIT",
+	"author": "Adam Twardoch (https://github.com/twardoch)",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./src/index.d.ts",
+			"default": "./src/index.js"
+		}
+	},
+	"main": "./src/index.js",
+	"types": "./src/index.d.ts",
+	"files": [
+		"src",
+		"README.md",
+		"LICENSE"
+	],
+	"engines": {
+		"node": ">=18"
+	},
+	"scripts": {
+		"test": "node --test",
+		"lint": "eslint src test",
+		"format": "prettier --write \"**/*.{js,json,md}\"",
+		"format:check": "prettier --check \"**/*.{js,json,md}\""
+	},
+	"dependencies": {
+		"remark-frontmatter": "^5.0.0",
+		"remark-gfm": "^4.0.1"
+	},
+	"devDependencies": {
+		"@eslint/js": "^9.14.0",
+		"eslint": "^9.14.0",
+		"prettier": "^3.3.3",
+		"remark-parse": "^11.0.0",
+		"remark-stringify": "^11.0.0",
+		"unified": "^11.0.5"
+	}
 }
